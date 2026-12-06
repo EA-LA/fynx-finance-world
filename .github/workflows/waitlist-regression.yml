@@ -1,0 +1,28 @@
+name: Money Management waitlist regression
+on:
+  pull_request:
+    paths:
+      - public-waitlist.js
+      - tests/public-waitlist.test.cjs
+      - .github/workflows/waitlist-regression.yml
+  push:
+    branches: [main]
+    paths:
+      - public-waitlist.js
+      - tests/public-waitlist.test.cjs
+      - .github/workflows/waitlist-regression.yml
+permissions:
+  contents: read
+jobs:
+  waitlist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check public-waitlist.js
+      - run: node --test tests/public-waitlist.test.cjs

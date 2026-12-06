@@ -11,7 +11,9 @@ form.addEventListener('submit',async event=>{
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
   const response=await fetch('https://us-central1-fynx-c7a28.cloudfunctions.net/webWaitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,source:form.dataset.source||'money-management',consent:form.elements.consent.checked}),signal:controller.signal});
-  const result=await response.json();if(!response.ok||result.accepted!==true)throw Error(result.error||'We could not save your request. Please try again.');
+  let result;
+  try{result=await response.json();}catch(error){if(error.name==='AbortError')throw error;}
+  if(!response.ok||result?.accepted!==true)throw Error(typeof result?.error==='string'&&result.error.trim()?result.error:'We could not save your request. Please try again.');
   document.getElementById('formView').hidden=true;document.getElementById('formView').style.display='none';
   const done=document.getElementById('successView');done.hidden=false;done.style.display='block';done.setAttribute('tabindex','-1');done.focus();
  }catch(error){status(error.name==='AbortError'?'The request took too long. Please try again.':error.message||'Connection unavailable. Please try again.',true);}
